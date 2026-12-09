@@ -45,12 +45,12 @@ _FIELD_META: dict[str, ConfigItemMeta] = {
         alternatives="единственная обязательная строка в backend/.env; остальное — JSON/config.py.",
     ),
     "proxyapi_base_url": ConfigItemMeta(
-        why="Официальный endpoint ProxyAPI для OpenAI-совместимых запросов из РФ.",
-        alternatives="другой base URL только если провайдер явно указал иной адрес.",
+        why="Базовый URL ProxyAPI для OpenAI-совместимых запросов: https://api.proxyapi.ru/v1.",
+        alternatives="не задавать — дефолт из config.py; иные пути на proxyapi.ru нормализуются к /v1.",
     ),
     "proxyapi_model": ConfigItemMeta(
         why="gpt-4.1-mini — основная модель Crew/аналитики: баланс качества и стоимости для русскоязычного дайджеста.",
-        alternatives="openai/gpt-4.1 (дороже, максимум качества), openai/gpt-4.1-nano (дешевле); префикс openai/ обязателен для LiteLLM.",
+        alternatives="openai/gpt-4.1 (дороже); gpt-4.1-nano в каталоге ProxyAPI нет — не использовать.",
     ),
     "proxyapi_image_model": ConfigItemMeta(
         why="gpt-image-1 — модель обложек шага 4; шаг 4 по умолчанию выключен.",
@@ -185,8 +185,8 @@ _FIELD_META: dict[str, ConfigItemMeta] = {
         alternatives="true — после пустого ProxyAPI повторить прямой fetch t.me/s/.",
     ),
     "step1_telegram_proxyapi_context_size": ConfigItemMeta(
-        why="high — больше контекста web_search для извлечения ссылок из ленты technokratos.",
-        alternatives="low / medium / high; выше — точнее, но дороже запрос.",
+        why="medium — баланс полноты ссылок из Telegram-ленты и стоимости (high раздувает prompt ~8k токенов).",
+        alternatives="low дешевле; high — максимум контекста, заметно дороже за вызов.",
     ),
     "step1_seed_urls_max": ConfigItemMeta(
         why="35 — лимит объединённых seed (ручные + telegram) перед verify.",

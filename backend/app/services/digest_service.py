@@ -42,6 +42,7 @@ from app.services.reader_copy import (
     READER_TEXT_MAX_CHARS_STYLE,
     brief_page_teaser,
     build_platform_description,
+    is_technical_candidate_description,
     public_candidate_description,
     sanitize_reader_description,
     text_primarily_russian,
@@ -3790,6 +3791,7 @@ class DigestService:
         self._purge_invalid_step1_pool_rows(digest_id)
         self._repair_truncated_pool_titles(digest_id)
         self._ensure_russian_pool_titles(digest_id)
+        self._ensure_russian_pool_descriptions(digest_id)
         return digest
 
     def _repair_truncated_pool_titles(self, digest_id: int, *, max_refresh: int = 3) -> int:
@@ -3863,6 +3865,62 @@ class DigestService:
             self.db.commit()
             logger.info(
                 "Пул кандидатов: заголовки переведены на русский | digest_id=%s updated=%s",
+                digest_id,
+                updated,
+            )
+        return updated
+
+    def _pool_description_needs_russian_fill(self, description: str, article_excerpt: str) -> bool:
+        """Нужно дозаполнить краткое описание для карточки / копирования в MAX."""
+        from app.services.reader_copy import is_technical_candidate_description
+
+        desc = " ".join(str(description or "").split()).strip()
+        excerpt = " ".join(str(article_excerpt or "").split()).strip()
+        if desc and not is_technical_candidate_description(desc) and text_primarily_russian(desc) and len(desc) >= 40:
+            return False
+        return bool(excerpt) or bool(desc and not is_technical_candidate_description(desc))
+
+    def _ensure_russian_pool_descriptions(self, digest_id: int, *, max_fill: int = 40) -> int:
+        """Дозаполняет пустые/английские описания из текста страницы (перевод на русский)."""
+        from app.services.step1_cancellation import is_running as step1_is_running
+
+        if step1_is_running(digest_id):
+            return 0
+        rows = (
+            self.db.query(NewsCandidate)
+            .filter(NewsCandidate.digest_id == digest_id)
+            .order_by(NewsCandidate.original_number.asc(), NewsCandidate.id.asc())
+            .all()
+        )
+        if not rows:
+            return 0
+        updated = 0
+        attempts = 0
+        for row in rows:
+            if attempts >= max(1, max_fill):
+                break
+            desc = str(row.description or "")
+            excerpt = str(row.article_excerpt or "")
+            url = str(row.url or "").strip()
+            if not url or not self._pool_description_needs_russian_fill(desc, excerpt):
+                continue
+            attempts += 1
+            item = {
+                "url": url,
+                "title": str(row.title or ""),
+                "description": desc,
+                "article_excerpt": excerpt,
+            }
+            self._fill_public_candidate_description(item)
+            new_desc = " ".join(str(item.get("description") or "").split()).strip()
+            if not new_desc or not text_primarily_russian(new_desc) or new_desc == " ".join(desc.split()).strip():
+                continue
+            row.description = new_desc
+            updated += 1
+        if updated:
+            self.db.commit()
+            logger.info(
+                "Пул кандидатов: описания дозаполнены на русском | digest_id=%s updated=%s",
                 digest_id,
                 updated,
             )
@@ -5919,6 +5977,16 @@ class DigestService:
             ):
                 try:
                     with step1_phase("cheap_seeds"):
+                        # Резерв под tier web_search/top-up: медленные зарубежные ленты
+                        # без VPN иначе съедают весь hard_limit, и поиск не стартует.
+                        reserve_for_web_sec = min(
+                            240,
+                            max(120, int(hard_time_limit_sec) // 2),
+                        )
+                        cheap_deadline = started_monotonic + max(
+                            90,
+                            int(hard_time_limit_sec) - reserve_for_web_sec,
+                        )
                         cheap_meta = self._step1_scan_seed_listings(
                             digest,
                             verified_pool=verified_pool,
@@ -5929,12 +5997,22 @@ class DigestService:
                             append_verified=append_verified,
                             register_reject=register_reject,
                             stop_at=collection_target_pages,
-                            hard_limit_monotonic=started_monotonic + hard_time_limit_sec,
+                            hard_limit_monotonic=cheap_deadline,
                             filter_enabled=self._is_step1_filter_enabled,
                         )
                         step1_collection_meta.update(
                             {k: v for k, v in cheap_meta.items() if v is not None}
                         )
+                        step1_collection_meta["cheap_seed_time_reserve_sec"] = reserve_for_web_sec
+                        if cheap_meta.get("cheap_seed_listings_stopped_by_hard_limit"):
+                            logger.info(
+                                "Шаг 1: дешёвый сбор остановлен по резерву времени | "
+                                "digest_id=%s reserve_sec=%s scanned=%s pool=%s",
+                                digest.id,
+                                reserve_for_web_sec,
+                                cheap_meta.get("cheap_seed_listings_scanned"),
+                                len(verified_pool),
+                            )
                 except Exception:
                     logger.exception("Шаг 1: дешёвый сбор из seed-лент не выполнен")
             if self._step1_cheap_sources_first_enabled() and len(verified_pool) >= STEP1_MIN_VERIFIED:
@@ -8519,7 +8597,7 @@ class DigestService:
             )
         pdf_dir = self.settings.storage_dir / "pdf"
         pdf_dir.mkdir(parents=True, exist_ok=True)
-        out_path = pdf_dir / style_extended_pdf_filename(digest.date, digest.id)
+        out_path = pdf_dir / style_extended_pdf_filename(digest.date)
         build_style_extended_pdf(
             digest_date=digest.date,
             digest_id=digest.id,
@@ -8690,36 +8768,49 @@ class DigestService:
         t = " ".join(str(text or "").split()).strip()
         if not t or text_primarily_russian(t):
             return t
-        model = AGENT_MODEL_RECOMMENDATIONS["ScoringAgent"]
+        models = (
+            AGENT_MODEL_RECOMMENDATIONS["ReaderCopyAgent"],
+            AGENT_MODEL_RECOMMENDATIONS["ScoringAgent"],
+        )
+        system_prompt = (
+            "Ты редактор русскоязычного дайджеста моды и стиля. "
+            "Переведи описание новости на русский язык. "
+            "Сохрани факты, цифры, имена людей и названия брендов (Nike, Jordan, Bain и т.п.). "
+            "Ответ — только русский текст: 3–6 связных предложений без заголовка, "
+            "без кавычек, без английского абзаца и без пояснений."
+        )
         try:
-            translated = self.proxy.chat(
-                system_prompt=(
-                    "Ты редактор дайджеста. Переведи описание новости на русский язык. "
-                    "Сохрани факты, цифры, имена и названия брендов. "
-                    "Ответ — только русский текст: 3–6 связных предложений без заголовка, "
-                    "без кавычек, без английского абзаца и без пояснений."
-                ),
-                user_prompt=f"URL страницы: {url}\nТекст:\n{t[:1400]}",
-                model=model,
-                max_completion_tokens=360,
-                log_source="step1_description_translation",
-            )
-            line = " ".join(str(translated or "").split()).strip().strip("'\"«»„“")
-            if len(line) >= 24 and text_primarily_russian(line):
-                return line[:1200]
-            return t
+            last = t
+            for model in models:
+                for _attempt in range(2):
+                    translated = self.proxy.chat(
+                        system_prompt=system_prompt,
+                        user_prompt=f"URL страницы: {url}\nТекст:\n{t[:1400]}",
+                        model=model,
+                        max_completion_tokens=420,
+                        log_source="step1_description_translation",
+                    )
+                    line = " ".join(str(translated or "").split()).strip().strip("'\"«»„“")
+                    last = line or last
+                    if len(line) >= 24 and text_primarily_russian(line):
+                        return line[:1200]
+            return last if text_primarily_russian(last) else t
         except Exception:
             logger.warning("Перевод описания пропущен (ошибка API) | url=%s", str(url)[:100], exc_info=True)
             return t
 
     def _fill_public_candidate_description(self, item: dict[str, Any]) -> None:
-        """Описание для карточки и MAX: только русский текст со страницы или перевод."""
+        """Описание для карточки и MAX: русский текст со страницы или перевод с английского."""
         url = str(item.get("url") or "")
         title = str(item.get("title") or "")
         text = public_candidate_description(item, max_chars=560, require_russian=True)
         if not text:
             excerpt = str(item.get("article_excerpt") or item.get("reader_excerpt") or item.get("topic_corpus") or "")
             text = brief_page_teaser(excerpt, title=title, max_chars=560, russian_only=False)
+            if not text:
+                raw_desc = str(item.get("description") or "").strip()
+                if raw_desc and not is_technical_candidate_description(raw_desc):
+                    text = brief_page_teaser(raw_desc, title=title, max_chars=560, russian_only=False) or raw_desc
         if text and not text_primarily_russian(text):
             text = self._translate_blurb_to_russian(url, text)
         if text and not text_primarily_russian(text):
@@ -10351,8 +10442,18 @@ class DigestService:
 
     def _step1_resolve_seed_urls(self, digest: Digest) -> list[str]:
         max_seeds = max(1, int(getattr(self.settings, "step1_seed_urls_max", 35) or 35))
-        seeds = self._step1_effective_search_seed_urls(digest)
-        return list(dict.fromkeys(seeds))[:max_seeds]
+        seeds = list(dict.fromkeys(self._step1_effective_search_seed_urls(digest)))[:max_seeds]
+
+        def _seed_reachability_rank(url: str) -> tuple[int, str]:
+            host = (urlparse(str(url)).netloc or "").lower()
+            if host.endswith(".ru") or host.endswith(".su") or ".ru." in host:
+                return (0, host)
+            if any(host.endswith(sfx) for sfx in (".com", ".net", ".org", ".io")):
+                return (2, host)
+            return (1, host)
+
+        # Сначала .ru/.su — быстрее открываются без VPN; зарубежные ленты — после.
+        return sorted(seeds, key=_seed_reachability_rank)
 
     def _step1_add_seed_listing_raw_urls(
         self,

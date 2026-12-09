@@ -19,14 +19,15 @@ from app.services.analytics_sections import build_extended_news_sections, extend
 from app.services.platform_assembly import format_digest_date_ru
 
 
-def style_extended_pdf_filename(digest_date: date | datetime | str, digest_id: int) -> str:
+def style_extended_pdf_filename(digest_date: date | datetime | str, digest_id: int | None = None) -> str:
+    """Имя файла: стиль + дата выпуска (номер id в имени не используется)."""
     if isinstance(digest_date, datetime):
         iso = digest_date.date().isoformat()
     elif isinstance(digest_date, date):
         iso = digest_date.isoformat()
     else:
         iso = str(digest_date).strip().split("T")[0]
-    return f"digest_style_{iso}_id{digest_id}.pdf"
+    return f"digest_style_{iso}.pdf"
 
 
 def _resolve_cyrillic_font_path() -> Path:

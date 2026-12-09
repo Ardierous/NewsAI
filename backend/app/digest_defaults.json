@@ -6,7 +6,7 @@
     "news_window_day_kind_default": "working"
   },
   "step4": {
-    "subscription_intro": "👉 Будьте в курсе мировых новостей про ИИ:",
+    "subscription_intro": "👉 Быть в курсе мировых новостей про ИИ:",
     "subscription_channels": {
       "telegram": true,
       "vk": true,

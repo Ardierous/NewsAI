@@ -4,12 +4,13 @@
 
 ## Принципы
 
-1. **ProxyAPI web_search** — основной источник URL; SerpAPI/Tavily выключены по умолчанию.
+1. **ProxyAPI web_search** — основной источник URL на `https://api.proxyapi.ru/v1`; SerpAPI/Tavily выключены по умолчанию. VPN для API не нужен.
 2. **Context size `low`** — для tier-батчей и supplement; `medium` включается только в short-pool режиме (verified < 10).
-3. **Telegram direct** — парсинг `t.me/s/` без ProxyAPI.
+3. **Telegram через ProxyAPI** — `telegram_via_proxyapi: true`, контекст `medium` (дешевле `high`).
 4. **Кэш web_search** — повторные запросы не тарифицируются повторно (TTL 90 д).
 5. **Strict citations** — для serious tier_strict URL только из citations; меньше HTTP на выдуманные ссылки.
-6. **Лимит tier-батчей** — до 12 за проход; supplement ограничен при нехватке пула.
+6. **Лимит tier-батчей** — до 8 за проход (`tier_max_web_search_batches`); supplement ограничен при нехватке пула.
+7. **Агенты на `gpt-4.1-mini`** — `gpt-4.1-nano` в каталоге ProxyAPI нет.
 
 ## Текущие параметры
 
@@ -18,13 +19,14 @@
 | `max_cost_rub` | 50 | Потолок ₽ на шаг 1 |
 | `web_search_context_size` | low | Меньше токенов на батч |
 | `web_search_context_size_supplement` | low | То же для добора |
-| `tier_max_web_search_batches` | 12 | Лимит ProxyAPI-вызовов за tier-проход |
+| `tier_max_web_search_batches` | 8 | Лимит ProxyAPI-вызовов за tier-проход |
 | `web_search_prefer_alt_providers` | false | Только ProxyAPI (без SerpAPI/Tavily) |
 | `web_search_cache_enabled` | true | Кэш ответов 90 д |
-| `telegram_via_proxyapi` | false | Telegram без ProxyAPI |
-| `telegram_direct_fallback` | true | Прямой HTTP к t.me/s/ |
-| `telegram_proxyapi_context_size` | low | На случай fallback через ProxyAPI |
-| `crew_fallback_only_if_empty` | false | Crew только при verified < 10, не «если пусто» |
+| `telegram_via_proxyapi` | true | Ленты каналов через ProxyAPI web_search |
+| `telegram_direct_fallback` | false | Без дубля прямого HTTP к t.me |
+| `telegram_proxyapi_context_size` | medium | ProxyAPI web_search по t.me |
+| `cheap_sources_first` | true | Seed-ленты (`.ru` сначала) + резерв времени под web_search |
+| `crew_fallback_only_if_empty` | true | Crew fallback только если verified = 0 |
 
 ## Альтернативные провайдеры (опционально)
 

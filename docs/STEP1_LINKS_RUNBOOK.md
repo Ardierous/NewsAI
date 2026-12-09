@@ -150,10 +150,13 @@ print("article_like", _page_is_article_like(b))
 
 ```env
 PROXYAPI_API_KEY=...
+# PROXYAPI_BASE_URL=https://api.proxyapi.ru/v1   # дефолт; обычно не задают
 ```
 
-Поведение задаётся `pipeline_settings.json` → `web.enable_fetch: true`.  
+Клиент ходит на `https://api.proxyapi.ru/v1` (`proxyapi_client.py`, CrewAI). VPN для ProxyAPI не нужен. Поведение поиска задаётся `pipeline_settings.json` → `web.enable_fetch: true`.  
 Опционально: `SERPAPI_API_KEY`, `TAVILY_API_KEY` + `web_search_prefer_alt_providers: true`.
+
+Если пул «короткий» при живых ответах ProxyAPI: смотрите медленные seed-ленты и наличие `responses.web_search` в логе; дешёвый сбор резервирует время под web_search и сначала обходит `.ru` источники.
 
 Успешный шаг 1 требует **минимум 10** проверенных материалов в `verified_pool`.
 

@@ -11,7 +11,7 @@ from app.proxyapi_client import ProxyApiClient
 def _settings(**kwargs):
     base = {
         "proxyapi_api_key": "test-key",
-        "proxyapi_base_url": "https://openai.api.proxyapi.ru/v1",
+        "proxyapi_base_url": "https://api.proxyapi.ru/v1",
         "proxyapi_model": "openai/gpt-4.1",
         "proxyapi_image_model": "openai/gpt-image-1",
         "proxyapi_web_search_enabled": True,

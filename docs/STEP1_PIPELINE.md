@@ -18,7 +18,7 @@
 | Soft / hard timebox | **480 / 600** с | `soft_time_limit_sec`, `hard_time_limit_sec` |
 | Мин. итераций (serious) | **5** | `min_collection_iterations` в `step1_filter_settings.json` |
 | Мин. итераций (curious) | **2** | там же, секция `curious` |
-| ProxyAPI-батчей за tier-проход | до **12** | `tier_max_web_search_batches` |
+| ProxyAPI-батчей за tier-проход | до **8** | `tier_max_web_search_batches` |
 | Extra батчи курьёзного добора | **0–10** | `serious_curious_extra_batches` |
 | Бюджет ProxyAPI | **50 ₽** | `max_cost_rub` |
 | HTTP workers | **8** | `verify_workers` |
@@ -32,7 +32,8 @@
 | Дефолты шага 0 | `backend/app/digest_defaults.json` (`step0`) |
 | Фильтры шага 1 и порог воронки | `backend/app/step1_filter_settings.json` (профили **serious** и **curious**); UI «Настройки фильтра новостей» → `GET/PUT /digests/{id}/step1/filters` |
 | Технические лимиты шага 1 | `backend/app/pipeline_settings.json`; переопределение через `.env` (`STEP1_*`) |
-| Ключи ProxyAPI / SerpAPI / Tavily | `backend/.env` |
+| Ключи и endpoint ProxyAPI / SerpAPI / Tavily | `backend/.env`; ProxyAPI base URL по умолчанию `https://api.proxyapi.ru/v1` (`config.py`); VPN для API не нужен |
+| Модели агентов | `gpt-4.1-mini` в `crew/model_policy.py` |
 | Автосбор | `web.enable_fetch` в `pipeline_settings.json` |
 
 ## Веб-поиск и политика источников
@@ -64,6 +65,10 @@
 ### Кэш web_search
 
 Ответы ProxyAPI web_search кэшируются локально (`step1_web_search_cache.py`, TTL 90 дней) при `web_search_cache_enabled: true`.
+
+### Дешёвый сбор seed-лент (`cheap_sources_first`)
+
+Перед tier web_search обходятся `search_seed_urls`: сначала хосты `.ru`/`.su`, затем остальные. Для фазы seed оставляется дедлайн короче полного `hard_time_limit_sec` (резерв ~120–240 с под web_search/top-up), чтобы медленные зарубежные ленты не блокировали основной поиск.
 
 ## Единый режим «Дайджест ИИ»
 
@@ -123,7 +128,7 @@ flowchart TD
 - Каналы из `telegram_monitor_channels` (по умолчанию `technokratos,AI_UD`).
 - Парсинг постов → **только внешние** `http(s)` (не `t.me`, не сайт компании).
 - Ссылки проходят ту же верификацию, что и manual URL.
-- Посты старше окна дат пропускаются; Telegram идёт через прямой HTTP (`telegram_via_proxyapi: false`).
+- Посты старше окна дат пропускаются; ленты каналов — через ProxyAPI (`telegram_via_proxyapi: true`, `telegram_proxyapi_context_size: medium`).
 
 ### 1) Ручные URL
 

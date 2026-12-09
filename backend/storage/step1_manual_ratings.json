@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-19 11:17:15 МСК",
+  "updated_at": "2026-12-09 13:51:22 МСК",
   "pool_dates": [
     {
       "pool_date": "2026-05-12",
@@ -4489,6 +4489,301 @@
           "digest_id": 139,
           "discovery_run_id": 325,
           "news_in_pool": 142,
+          "ratings_count": 0,
+          "ratings": []
+        },
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-19 16:39:06 МСК",
+          "pool_formed_at": "2026-11-19 16:58:56 МСК",
+          "digest_id": 140,
+          "discovery_run_id": 326,
+          "news_in_pool": 300,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-20",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-20 08:15:46 МСК",
+          "pool_formed_at": "2026-11-20 08:28:19 МСК",
+          "digest_id": 141,
+          "discovery_run_id": 327,
+          "news_in_pool": 263,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-21",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-21 12:11:03 МСК",
+          "pool_formed_at": "2026-11-21 12:21:33 МСК",
+          "digest_id": 142,
+          "discovery_run_id": 328,
+          "news_in_pool": 261,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-23",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-23 10:26:09 МСК",
+          "pool_formed_at": "2026-11-23 10:38:30 МСК",
+          "digest_id": 143,
+          "discovery_run_id": 329,
+          "news_in_pool": 272,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-24",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-24 09:19:16 МСК",
+          "pool_formed_at": "2026-11-24 09:31:17 МСК",
+          "digest_id": 144,
+          "discovery_run_id": 330,
+          "news_in_pool": 233,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-25",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-25 09:20:10 МСК",
+          "pool_formed_at": "2026-11-25 09:31:49 МСК",
+          "digest_id": 145,
+          "discovery_run_id": 331,
+          "news_in_pool": 288,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-26",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-26 09:55:22 МСК",
+          "pool_formed_at": "2026-11-26 10:06:49 МСК",
+          "digest_id": 146,
+          "discovery_run_id": 332,
+          "news_in_pool": 234,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-27",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-27 08:12:56 МСК",
+          "pool_formed_at": "2026-11-27 08:25:01 МСК",
+          "digest_id": 147,
+          "discovery_run_id": 333,
+          "news_in_pool": 231,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-28",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-28 10:46:44 МСК",
+          "pool_formed_at": "2026-11-28 10:56:25 МСК",
+          "digest_id": 148,
+          "discovery_run_id": 334,
+          "news_in_pool": 229,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-11-30",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-11-30 10:16:12 МСК",
+          "pool_formed_at": "2026-11-30 10:27:30 МСК",
+          "digest_id": 149,
+          "discovery_run_id": 335,
+          "news_in_pool": 226,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-01",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-01 09:27:34 МСК",
+          "pool_formed_at": "2026-12-01 09:40:02 МСК",
+          "digest_id": 150,
+          "discovery_run_id": 336,
+          "news_in_pool": 241,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-02",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-02 13:09:35 МСК",
+          "pool_formed_at": "2026-12-02 13:21:35 МСК",
+          "digest_id": 151,
+          "discovery_run_id": 337,
+          "news_in_pool": 129,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-03",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-03 08:13:29 МСК",
+          "pool_formed_at": "2026-12-03 08:26:32 МСК",
+          "digest_id": 152,
+          "discovery_run_id": 338,
+          "news_in_pool": 226,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-04",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-04 15:50:57 МСК",
+          "pool_formed_at": "2026-12-04 16:02:13 МСК",
+          "digest_id": 153,
+          "discovery_run_id": 339,
+          "news_in_pool": 28,
+          "ratings_count": 0,
+          "ratings": []
+        },
+        {
+          "run_number": 2,
+          "run_started_at": "2026-12-04 16:02:11 МСК",
+          "pool_formed_at": null,
+          "digest_id": 153,
+          "discovery_run_id": 340,
+          "news_in_pool": 0,
+          "ratings_count": 0,
+          "ratings": []
+        },
+        {
+          "run_number": 3,
+          "run_started_at": "2026-12-04 16:09:23 МСК",
+          "pool_formed_at": "2026-12-04 16:24:15 МСК",
+          "digest_id": 153,
+          "discovery_run_id": 341,
+          "news_in_pool": 131,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-05",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-05 12:24:27 МСК",
+          "pool_formed_at": "2026-12-05 12:39:25 МСК",
+          "digest_id": 154,
+          "discovery_run_id": 342,
+          "news_in_pool": 228,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-07",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-07 08:19:22 МСК",
+          "pool_formed_at": "2026-12-07 08:31:49 МСК",
+          "digest_id": 155,
+          "discovery_run_id": 343,
+          "news_in_pool": 237,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-08",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-08 09:02:17 МСК",
+          "pool_formed_at": "2026-12-08 09:15:24 МСК",
+          "digest_id": 156,
+          "discovery_run_id": 344,
+          "news_in_pool": 228,
+          "ratings_count": 0,
+          "ratings": []
+        }
+      ]
+    },
+    {
+      "pool_date": "2026-12-09",
+      "runs": [
+        {
+          "run_number": 1,
+          "run_started_at": "2026-12-09 10:13:15 МСК",
+          "pool_formed_at": "2026-12-09 10:27:48 МСК",
+          "digest_id": 157,
+          "discovery_run_id": 345,
+          "news_in_pool": 12,
+          "ratings_count": 0,
+          "ratings": []
+        },
+        {
+          "run_number": 2,
+          "run_started_at": "2026-12-09 10:43:38 МСК",
+          "pool_formed_at": "2026-12-09 11:01:41 МСК",
+          "digest_id": 157,
+          "discovery_run_id": 346,
+          "news_in_pool": 132,
           "ratings_count": 0,
           "ratings": []
         }

@@ -42,10 +42,12 @@ class ProxyApiCostTracker:
         self._measure_lock = threading.Lock()
 
     def get_balance_snapshot(self) -> BalanceSnapshot:
+        root = "https://api.proxyapi.ru"
         endpoints = [
-            "https://api.proxyapi.ru/proxyapi/balance",
-            "https://api.proxyapi.ru/balance",
+            f"{root}/proxyapi/balance",
+            f"{root}/balance",
             f"{self.base_url}/proxyapi/balance",
+            f"{self.base_url}/balance",
         ]
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
         for url in endpoints:

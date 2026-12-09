@@ -28,6 +28,6 @@ alwaysApply: true
 
 ## Не путать с backend дайджеста
 
-Модели в `backend/app/crew/model_policy.py` (gpt-4.1-mini/nano через ProxyAPI) — отдельно от Cursor; их не менять через этот гайд.
+Модели в `backend/app/crew/model_policy.py` (`gpt-4.1-mini` через ProxyAPI; nano в каталоге нет) — отдельно от Cursor; их не менять через этот гайд.
 
 Подробнее: [docs/CURSOR_MODELS.md](../../docs/CURSOR_MODELS.md)

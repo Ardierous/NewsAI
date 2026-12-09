@@ -1,12 +1,54 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 from app.pipeline_settings import pipeline_settings_flat
 
 
 BASE_DIR = Path(__file__).resolve().parents[1]
+
+# Актуальный OpenAI-совместимый endpoint ProxyAPI.
+PROXYAPI_UNIFIED_BASE_URL = "https://api.proxyapi.ru/v1"
+
+_LEGACY_PROXYAPI_BASE_URL_MAP: dict[str, str] = {
+    "https://openai.api.proxyapi.ru": PROXYAPI_UNIFIED_BASE_URL,
+    "https://openai.api.proxyapi.ru/v1": PROXYAPI_UNIFIED_BASE_URL,
+    "http://openai.api.proxyapi.ru": PROXYAPI_UNIFIED_BASE_URL,
+    "http://openai.api.proxyapi.ru/v1": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/openai": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/openai/v1": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/anthropic": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/anthropic/v1": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/openrouter": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/openrouter/v1": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/compat": PROXYAPI_UNIFIED_BASE_URL,
+    "https://api.proxyapi.ru/compat/v1": PROXYAPI_UNIFIED_BASE_URL,
+}
+
+
+def normalize_proxyapi_base_url(value: str) -> str:
+    """Нормализует PROXYAPI_BASE_URL к https://api.proxyapi.ru/v1."""
+    raw = str(value or "").strip().rstrip("/")
+    if not raw:
+        return PROXYAPI_UNIFIED_BASE_URL
+    mapped = _LEGACY_PROXYAPI_BASE_URL_MAP.get(raw)
+    if mapped:
+        return mapped
+    lower = raw.lower()
+    if "proxyapi.ru" in lower and any(
+        marker in lower
+        for marker in (
+            "/openai",
+            "/anthropic",
+            "/openrouter",
+            "/compat",
+            "openai.api.proxyapi.ru",
+        )
+    ):
+        return PROXYAPI_UNIFIED_BASE_URL
+    return raw
 
 
 class Settings(BaseSettings):
@@ -26,8 +68,17 @@ class Settings(BaseSettings):
 
     # --- Секреты и деплой (.env) ---
     proxyapi_api_key: str
-    proxyapi_base_url: str = "https://openai.api.proxyapi.ru/v1"
+    proxyapi_base_url: str = PROXYAPI_UNIFIED_BASE_URL
     proxyapi_model: str = "openai/gpt-4.1-mini"
+
+    @field_validator("proxyapi_base_url", mode="before")
+    @classmethod
+    def _coerce_proxyapi_base_url(cls, value: object) -> object:
+        if value is None:
+            return PROXYAPI_UNIFIED_BASE_URL
+        if isinstance(value, str):
+            return normalize_proxyapi_base_url(value)
+        return value
     proxyapi_image_model: str = "openai/gpt-image-1"
     database_url: str = "sqlite:///./digest.db"
     backend_host: str = "127.0.0.1"

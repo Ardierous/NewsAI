@@ -1,6 +1,6 @@
 # Модели Cursor в проекте News
 
-Краткий гайд по выбору модели в IDE (не путать с ProxyAPI `gpt-4.1-*` в `backend/app/crew/model_policy.py`).
+Краткий гайд по выбору модели в IDE (не путать с ProxyAPI **`gpt-4.1-mini`** в `backend/app/crew/model_policy.py`).
 
 Правила для агента: `.cursor/rules/cursor-models*.mdc`.
 

@@ -26,7 +26,8 @@ python -m pytest tests/test_step1_link_validation_smoke.py tests/test_step1_regr
 | Модуль | Назначение |
 |--------|------------|
 | `news_search.py` | tier-поиск, prefilter, strict citations |
-| `proxyapi_client.py` | ProxyAPI web_search, chat |
+| `proxyapi_client.py` | ProxyAPI web_search, chat (`https://api.proxyapi.ru/v1`; VPN не нужен) |
+| `crew/model_policy.py` | агенты на `gpt-4.1-mini` (nano в каталоге ProxyAPI нет) |
 | `source_tiers_editor.py` | seed-URL, tier-домены, skip redundant homepage |
 | `step1_url_registry.py` | реестр URL между прогонами |
 | `step1_web_search_cache.py` | кэш web_search (TTL 90 д) |
@@ -42,6 +43,8 @@ python -m pytest tests/test_step1_link_validation_smoke.py tests/test_step1_regr
 - Ручные URL (`MANUAL_REQUIRED`) — обязательные, не режутся host cap в пуле; при пустом поле пересборки подтягиваются из БД.
 - Пул шага 1: до **3** URL с домена; топ‑5 шага 2: до **2** с домена (`STEP2_MAX_PER_SOURCE`).
 - Заголовки в финальных текстах — полные: `_choose_coherent_headline` предпочитает длинный h1; на шаге 4 `_refresh_truncated_candidate_title` дочитывает со страницы.
+- Дешёвый сбор seed: сначала `.ru` ленты; часть `hard_time_limit` резервируется под tier web_search (иначе медленные зарубежные сайты съедают весь timebox).
+- Модели Crew/шага 4 — `gpt-4.1-mini`; не возвращать `gpt-4.1-nano` (ProxyAPI: Model not supported).
 
 ## Инспекция / регрессия
 

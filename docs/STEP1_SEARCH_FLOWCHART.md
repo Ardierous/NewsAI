@@ -10,8 +10,8 @@
 
 | Этап | Долго? | ProxyAPI / другое | Метод / API |
 |------|--------|-------------------|-------------|
-| Проверка баланса ключа | быстро | ProxyAPI REST | `GET …/proxyapi/balance` |
-| Tier-поиск сырых URL | **да, 1–5 мин на проход** | **ProxyAPI** web_search (`low`/`medium`), до **12** батчей/collect | `fetch_tier_prioritized_raw_urls` |
+| Проверка баланса ключа | быстро | ProxyAPI REST | `GET https://api.proxyapi.ru/proxyapi/balance` |
+| Tier-поиск сырых URL | **да, 1–5 мин на проход** | **ProxyAPI** web_search (`low`/`medium`), до **8** батчей/collect | `fetch_tier_prioritized_raw_urls` |
 | Prefilter (без HTTP) | быстро | локально | без LLM |
 | HTTP-верификация страниц | **да, 1–3 мин на 48 URL** | **не ProxyAPI** | `requests.get`, 8 workers |
 | Crew fallback (если <10) | очень долго | ProxyAPI через Crew/LiteLLM | `chat.completions` агентов |
@@ -100,7 +100,7 @@ flowchart TD
 |----------|----------|--------|
 | `fetch_limit` | 64 | Верхняя граница raw за collect |
 | `batch_size` | 14 | URL в tier-батче |
-| `tier_max_web_search_batches` | 12 | Лимит ProxyAPI-батчей |
+| `tier_max_web_search_batches` | 8 | Лимит ProxyAPI-батчей |
 | `max_urls_per_host` | 2–4 | Не класть все ссылки с одного сайта |
 
 ### Short-pool режим (verified < 10)
@@ -211,4 +211,4 @@ flowchart LR
 | Статистика | `step1_statistics.py`, `GET …/step1/statistics` |
 | Отмена | `step1_cancellation.py` |
 
-Документация ProxyAPI: [proxyapi.ru/docs/openai-web-search](https://proxyapi.ru/docs/openai-web-search).
+API ProxyAPI: base URL `https://api.proxyapi.ru/v1` (VPN не нужен). Агенты: `gpt-4.1-mini`. Документация: [proxyapi.ru/docs](https://proxyapi.ru/docs), web_search: [proxyapi.ru/docs/web-search](https://proxyapi.ru/docs/web-search).

@@ -42,7 +42,7 @@
     "telegram_timeout_sec": 15.0,
     "telegram_via_proxyapi": true,
     "telegram_direct_fallback": false,
-    "telegram_proxyapi_context_size": "high",
+    "telegram_proxyapi_context_size": "medium",
     "seed_urls_max": 30,
     "cheap_sources_first": true,
     "curious_yield": {

@@ -30,3 +30,12 @@ def _skip_pool_title_translation_on_digest_load(monkeypatch: pytest.MonkeyPatch)
         "app.services.digest_service.DigestService._ensure_russian_pool_titles",
         lambda self, digest_id, max_translate=15: 0,
     )
+
+
+@pytest.fixture(autouse=True)
+def _skip_pool_description_fill_on_digest_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    """get_digest не ходит в ProxyAPI за переводом описаний в unit-тестах."""
+    monkeypatch.setattr(
+        "app.services.digest_service.DigestService._ensure_russian_pool_descriptions",
+        lambda self, digest_id, max_fill=40: 0,
+    )

@@ -225,6 +225,12 @@ AGENTS.md                    # подсказки для агентов Cursor
 PROXYAPI_API_KEY=ваш_ключ
 ```
 
+LLM, web_search и изображения идут на единый API ProxyAPI: **`https://api.proxyapi.ru/v1`** (дефолт в `backend/app/config.py`). Явно задавать `PROXYAPI_BASE_URL` обычно не нужно; если переменная есть, приложение приводит её к этому адресу.
+
+VPN для ProxyAPI **не нужен** (сборка пула на шаге 1 и тексты на шаге 4). VPN может лишь помочь открывать отдельные зарубежные новостные сайты с вашего ПК; на работу ключа API это не влияет. Документация: [proxyapi.ru/docs](https://proxyapi.ru/docs).
+
+Модели агентов и чата — **`openai/gpt-4.1-mini`** (`backend/app/crew/model_policy.py`). Модель `gpt-4.1-nano` в каталоге ProxyAPI отсутствует.
+
 Порты, `DATABASE_URL`, лимиты шага 1 и флаги можно переопределить переменными окружения; иначе читаются из [backend/app/pipeline_settings.json](backend/app/pipeline_settings.json).
 
 Опционально: `SERPAPI_API_KEY`, `TAVILY_API_KEY` — альтернативный поиск (`web_search_prefer_alt_providers: false` по умолчанию).
@@ -256,7 +262,10 @@ PROXYAPI_API_KEY=ваш_ключ
 | `crew_enrich_verified_scores` | true | доп. скоринг ScoringAgent по verified |
 | `tier_strict_search` | true | поиск по доменам политики |
 | `telegram_monitor_enabled` | true | монитор каналов в seed |
-| `telegram_via_proxyapi` | false | t.me через прямой HTTP (при timeout включите true) |
+| `telegram_via_proxyapi` | true | ленты каналов через ProxyAPI web_search |
+| `telegram_direct_fallback` | false | прямой HTTP к t.me не дублируется |
+| `telegram_proxyapi_context_size` | medium | контекст web_search по Telegram |
+| `cheap_sources_first` | true | сначала seed-ленты (приоритет `.ru`), резерв времени под web_search |
 
 Минимум успешного пула: **10** verified (`STEP1_MIN_VERIFIED` в коде).
 
@@ -315,7 +324,7 @@ Browser E2E: `python main.py` → мастер 0→4 на `/digests/{id}`; ша�
 
 NewsResearchAgent, SourceVerificationAgent, ScoringAgent, OrderingAgent, AnalyticsAgent, ReaderCopyAgent, PlatformWriterAgent, ImagePromptAgent, QualityControlAgent.
 
-Модели и тарифы — через ProxyAPI; учёт в `llm_cost_records` и `usage_cost.py`.
+Модели и тарифы — через ProxyAPI (`https://api.proxyapi.ru/v1`, OpenAI-совместимый клиент и CrewAI/LiteLLM). Для агентов используется **`gpt-4.1-mini`**; учёт в `llm_cost_records` и `usage_cost.py`.
 
 ## Логирование
 
@@ -345,3 +354,4 @@ NewsResearchAgent, SourceVerificationAgent, ScoringAgent, OrderingAgent, Analyti
 - Обложки: `enable_image_generation: false` — готовые JPG в `images/`.
 - В топ‑5 — только кандидаты с «Читаемый заголовок», «Ссылка рабочая», «Можно в топ‑5».
 - Редактор источников (tier-домены) — в UI мастера / API `GET|PUT /config/source-tiers`.
+- Если шаг 1 «не добирает» пул при живом ProxyAPI — смотрите доступ к новостным сайтам и лог `cheap_seed…reserve` / `responses.web_search`; VPN для API не требуется.

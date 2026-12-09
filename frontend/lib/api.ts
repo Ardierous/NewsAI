@@ -407,7 +407,7 @@ export const api = {
     const starred = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(fromHeader);
     const quoted = /filename="?([^";]+)"?/i.exec(fromHeader);
     const rawName = decodeURIComponent((starred?.[1] || quoted?.[1] || "").trim().replace(/^UTF-8''/i, ""));
-    const filename = rawName && !/^filename\*?$/i.test(rawName) ? rawName : `digest_style_id${id}.pdf`;
+    const filename = rawName && !/^filename\*?$/i.test(rawName) ? rawName : `digest_style.pdf`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
